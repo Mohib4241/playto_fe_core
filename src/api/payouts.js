@@ -27,3 +27,8 @@ export const retryPayout = async (payoutId) => {
   const response = await axios.post(`${API_BASE_URL}/payouts/${payoutId}/retry/`);
   return response.data;
 };
+
+export const resetSystem = async () => {
+  const response = await axios.post(`${API_BASE_URL}/system/reset/`);
+  return response.data;
+};
