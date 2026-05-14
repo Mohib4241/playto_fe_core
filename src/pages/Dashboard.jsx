@@ -1,18 +1,22 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { getMerchantDashboard, retryPayout, resetSystem } from '../api/payouts';
+import Navbar from '../components/Navbar';
 import BalanceCard from '../components/BalanceCard';
 import PayoutForm from '../components/PayoutForm';
 import PayoutTable from '../components/PayoutTable';
+import AnalyticsChart from '../components/AnalyticsChart';
 import PaymentOverlay from '../components/PaymentOverlay';
+import { Sparkles, Shield, Cpu } from 'lucide-react';
 
 const MERCHANT_ID = 1;
 
 const Dashboard = () => {
-  const [data, setData]               = useState(null);
-  const [loading, setLoading]         = useState(true);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [payoutEvents, setPayoutEvents] = useState([]);
   const [retryingPayoutId, setRetryingPayoutId] = useState(null);
-  const [resetting, setResetting]     = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const LIMIT = 10;
 
@@ -50,7 +54,7 @@ const Dashboard = () => {
       });
       return result;
     } catch (err) {
-      console.error('Dashboard fetch failed', err);
+      console.error('Dashboard fetch communication failure', err);
     } finally {
       setLoading(false);
     }
@@ -62,7 +66,6 @@ const Dashboard = () => {
     const timer = setInterval(() => {
       fetchDashboard();
     }, 2000);
-
     return () => clearInterval(timer);
   }, [currentPage]);
 
@@ -110,7 +113,7 @@ const Dashboard = () => {
         },
       ]);
     } catch (error) {
-      console.error('Retry payout failed', error);
+      console.error('Re-enqueue transaction payload rejected', error);
     } finally {
       setRetryingPayoutId(null);
       fetchDashboard();
@@ -118,7 +121,7 @@ const Dashboard = () => {
   };
 
   const handleReset = async () => {
-    if (!window.confirm('Are you sure you want to reset the entire system? This will clear all payouts, ledger entries, and reset merchant balances.')) {
+    if (!window.confirm('WARNING: Initiate complete vault truncation protocol? All uncommitted transactions and immutable records will be cleared.')) {
       return;
     }
 
@@ -130,8 +133,8 @@ const Dashboard = () => {
       setPayoutEvents([]);
       await fetchDashboard(1);
     } catch (error) {
-      console.error('Reset failed', error);
-      alert('Failed to reset system.');
+      console.error('Reset execution failed', error);
+      alert('Vault state reset pipeline rejected by API.');
     } finally {
       setResetting(false);
     }
@@ -139,130 +142,141 @@ const Dashboard = () => {
 
   if (loading && !data) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600" />
+      <div className="min-h-screen bg-[#020617] flex flex-col items-center justify-center relative overflow-hidden">
+        {/* Glowing floating orbs during loader */}
+        <div className="absolute h-96 w-96 rounded-full bg-indigo-600/10 blur-3xl animate-pulse"></div>
+        <div className="relative z-10 flex flex-col items-center">
+          <div className="h-16 w-16 rounded-2xl bg-gradient-to-tr from-violet-600 to-indigo-600 p-0.5 animate-spin">
+            <div className="h-full w-full rounded-[14px] bg-slate-950"></div>
+          </div>
+          <p className="mt-4 text-xs font-mono text-indigo-400 tracking-widest uppercase">Initializing Secure Container...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto">
+    <div className="min-h-screen bg-[#020617] text-slate-100 relative pb-20 selection:bg-indigo-500 selection:text-white">
+      {/* BACKGROUND MESH & BLURRED ORBS LAYER */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+        {/* Soft vignette overlay */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,rgba(2,6,23,0.8)_100%)]"></div>
+        
+        {/* Purple Blob Top Left */}
+        <div className="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full bg-gradient-to-br from-indigo-800/20 via-purple-900/15 to-transparent blur-[120px] animate-blob pointer-events-none"></div>
+        
+        {/* Blue Blob Mid Right */}
+        <div className="absolute top-1/3 -right-40 w-[500px] h-[500px] rounded-full bg-gradient-to-tl from-blue-600/10 via-indigo-950/10 to-transparent blur-[100px] animate-blob pointer-events-none" style={{ animationDelay: '5s' }}></div>
 
-        {/* Header */}
-        <header className="mb-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">
-                Playto Pay
-              </h1>
-              <p className="mt-1 text-gray-500 text-sm">
-                Payout Dashboard
-              </p>
+        {/* Deep bottom accent */}
+        <div className="absolute -bottom-40 left-1/4 w-[700px] h-[500px] rounded-full bg-gradient-to-tr from-violet-950/20 to-transparent blur-[140px] pointer-events-none"></div>
+      </div>
+
+      {/* STICKY PREMIUM NAVBAR */}
+      <Navbar onReset={handleReset} resetting={resetting} />
+
+      {/* MAIN CONTAINER LAYOUT */}
+      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10">
+        {/* Page header layout block */}
+        <motion.div 
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4"
+        >
+          <div>
+            <div className="flex items-center space-x-2 text-xs font-mono text-indigo-400 tracking-widest uppercase mb-1">
+              <Cpu className="h-3 w-3 inline" /> Enterprise Sandbox v3.4
             </div>
-            <button
-              onClick={handleReset}
-              disabled={resetting}
-              className="inline-flex items-center px-4 py-2 border border-red-200 text-sm font-semibold rounded-xl shadow-sm text-red-600 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 transition-all duration-200 ease-in-out"
-            >
-              {resetting ? (
-                <>
-                  <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-red-600" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Resetting...
-                </>
-              ) : (
-                <>
-                  <svg className="-ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                  Reset System
-                </>
-              )}
-            </button>
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+              Vault Engine Architecture
+            </h1>
           </div>
-        </header>
 
-        {/* Balance + Form */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-          <BalanceCard
-            balancePaise={data?.balance_paise || 0}
-            heldBalancePaise={data?.held_balance_paise || 0}
-          />
-          <PayoutForm onSuccess={handlePayoutSuccess} />
+          <div className="flex items-center space-x-3 text-xs text-slate-400 font-mono bg-white/[0.02] px-3 py-1.5 rounded-xl border border-white/5 backdrop-blur-sm self-start md:self-auto">
+            <Shield className="h-3.5 w-3.5 text-emerald-400" />
+            <span>POSTGRES ROW-LEVEL LOCKING</span>
+          </div>
+        </motion.div>
+
+        {/* LAYERED GRID: BALANCE WIDGETS + PAYOUT DISPATCH FORM */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+          {/* Left Block: Available & Held widgets takes 7 cols on large screens */}
+          <div className="lg:col-span-7 flex flex-col justify-between">
+            <BalanceCard 
+              balancePaise={data?.balance_paise || 0}
+              heldBalancePaise={data?.held_balance_paise || 0}
+              analytics={data?.analytics}
+            />
+
+            {/* Quick telemetry note below balances */}
+            <div className="hidden lg:flex items-center justify-between mt-6 p-4 rounded-xl bg-slate-950/40 border border-white/5 text-xs text-slate-500 font-mono">
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-indigo-500"></span>
+                ACTIVE PROTOCOL: SECURE ATOMIC LEDGER
+              </span>
+              <span>STATE: SYNCHRONIZED</span>
+            </div>
+          </div>
+
+          {/* Right Block: Request Payout Form takes 5 cols */}
+          <div className="lg:col-span-5 flex flex-col justify-between">
+            <PayoutForm onSuccess={handlePayoutSuccess} />
+          </div>
         </div>
 
-        {/* Payout History */}
-        <PayoutTable
+        {/* ANALYTICS TREND MODULE */}
+        <div className="mb-6">
+          <AnalyticsChart analytics={data?.analytics} />
+        </div>
+
+        {/* IMMUTABLE LOGS / RECENT PAYOUTS TABLE */}
+        <PayoutTable 
           payouts={data?.recent_payouts || []}
           retryingPayoutId={retryingPayoutId}
           onRetry={handleRetry}
         />
 
-        {/* Pagination Controls */}
-        <div className="mt-6 flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6 rounded-xl shadow-sm">
-          <div className="flex flex-1 justify-between sm:hidden">
+        {/* FUTURISTIC PAGINATION CONTROLS */}
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl glass-panel border-white/5 text-xs font-mono text-slate-400"
+        >
+          <div>
+            <span>PAGE </span>
+            <span className="text-white font-bold">{currentPage}</span>
+            <span> OF </span>
+            <span className="text-white font-bold">{Math.max(1, Math.ceil((data?.total_payouts || 0) / LIMIT))}</span>
+          </div>
+
+          <div className="flex items-center space-x-2">
             <button
               onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
               disabled={currentPage === 1}
-              className="relative inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-white hover:bg-slate-800 disabled:opacity-40 disabled:hover:bg-slate-900 transition-colors"
             >
-              Previous
+              PREV
             </button>
+            <span className="px-3 py-1 bg-white/5 rounded-lg border border-white/5 text-white font-bold">
+              {currentPage}
+            </span>
             <button
               onClick={() => setCurrentPage(prev => prev + 1)}
               disabled={!data?.recent_payouts || data.recent_payouts.length < LIMIT}
-              className="relative ml-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-white hover:bg-slate-800 disabled:opacity-40 disabled:hover:bg-slate-900 transition-colors"
             >
-              Next
+              NEXT
             </button>
           </div>
-          <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm text-gray-700">
-                <span className="font-bold text-indigo-600">{currentPage}</span> of <span className="font-bold">{Math.max(1, Math.ceil((data?.total_payouts || 0) / LIMIT))}</span> pages
-              </p>
-            </div>
-            <div>
-              <nav className="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
-                <button
-                  onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                  disabled={currentPage === 1}
-                  className="relative inline-flex items-center rounded-l-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 disabled:opacity-50"
-                >
-                  <span className="sr-only">Previous</span>
-                  <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                    <path fillRule="evenodd" d="M12.79 5.23a.75.75 0 01.02 1.06L8.832 10l3.978 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clipRule="evenodd" />
-                  </svg>
-                </button>
-                
-                {/* Simplified page indicator for 100k scale */}
-                <span className="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 focus:outline-offset-0">
-                  {currentPage}
-                </span>
+        </motion.div>
+      </main>
 
-                <button
-                  onClick={() => setCurrentPage(prev => prev + 1)}
-                  disabled={!data?.recent_payouts || data.recent_payouts.length < LIMIT}
-                  className="relative inline-flex items-center rounded-r-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 disabled:opacity-50"
-                >
-                  <span className="sr-only">Next</span>
-                  <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                    <path fillRule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.19 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l4.5-4.25a.75.75 0 01-1.06-.02z" clipRule="evenodd" />
-                  </svg>
-                </button>
-              </nav>
-            </div>
-          </div>
-        </div>
-      </div>
-
+      {/* ABSOLUTE OVERLAY TOASTS CONTAINER */}
       <PaymentOverlay events={payoutEvents} onDismiss={handleDismiss} />
     </div>
   );
 };
-
 
 export default Dashboard;
